@@ -1,0 +1,23 @@
+[Unit]
+Description=Geeni Lights web app
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=geeni
+Group=geeni
+WorkingDirectory=/opt/geeni-lights
+EnvironmentFile=/etc/geeni-lights.env
+Environment=DB_PATH=/var/lib/geeni-lights/geeni.db
+# Loopback only: the sole way in from other devices is `tailscale serve`.
+ExecStart=/opt/geeni-lights/.venv/bin/uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+StateDirectory=geeni-lights
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
